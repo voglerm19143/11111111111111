@@ -17,7 +17,10 @@
 
 package org.openqa.selenium.bidi;
 
+import static java.util.Collections.unmodifiableMap;
+
 import java.lang.reflect.Type;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import org.openqa.selenium.internal.Require;
@@ -48,7 +51,8 @@ public class Command<X> {
       Function<JsonInput, X> mapper,
       boolean sendsResponse) {
     this.method = Require.nonNull("Method name", method);
-    this.params = Map.copyOf(Require.nonNull("Command parameters", params));
+    this.params =
+        unmodifiableMap(new HashMap<String, Object>(Require.nonNull("Command parameters", params)));
     this.mapper = Require.nonNull("Mapper for result", mapper);
     this.sendsResponse = sendsResponse;
   }

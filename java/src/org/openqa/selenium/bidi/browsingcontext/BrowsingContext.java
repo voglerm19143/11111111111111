@@ -329,6 +329,14 @@ public class BrowsingContext {
                 devicePixelRatio)));
   }
 
+  public void resetViewport() {
+    Map<String, Object> params = new HashMap<>();
+    params.put(CONTEXT, id);
+    params.put("viewport", null);
+    params.put("devicePixelRatio", null);
+    this.bidi.send(new Command<>("browsingContext.setViewport", params));
+  }
+
   public void activate() {
     this.bidi.send(new Command<>("browsingContext.activate", Map.of(CONTEXT, id)));
   }
