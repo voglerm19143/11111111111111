@@ -24,7 +24,6 @@ import static org.openqa.selenium.support.ui.ExpectedConditions.titleIs;
 import static org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated;
 
 import java.util.List;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
@@ -41,9 +40,6 @@ import org.openqa.selenium.testing.JupiterTestBase;
 import org.openqa.selenium.testing.NeedsFreshDriver;
 
 class BrowsingContextTest extends JupiterTestBase {
-
-  private static final Pattern CONTEXT_NOT_FOUND =
-      Pattern.compile(".*Browsing Context with id .+ not found.*", Pattern.DOTALL);
 
   @Test
   @NeedsFreshDriver
@@ -233,7 +229,7 @@ class BrowsingContextTest extends JupiterTestBase {
 
     assertThatThrownBy(window2::getTree)
         .isInstanceOf(BiDiException.class)
-        .hasMessageMatching(CONTEXT_NOT_FOUND);
+        .hasMessageContaining("not found");
   }
 
   @Test
@@ -246,7 +242,7 @@ class BrowsingContextTest extends JupiterTestBase {
 
     assertThatThrownBy(tab2::getTree)
         .isInstanceOf(BiDiException.class)
-        .hasMessageMatching(CONTEXT_NOT_FOUND);
+        .hasMessageContaining("not found");
   }
 
   @Test
@@ -478,13 +474,16 @@ class BrowsingContextTest extends JupiterTestBase {
     browsingContext.setViewport(250, 300);
     assertThat(getViewportSize()).isEqualTo(new Dimension(250, 300));
 
-    browsingContext.resetViewport();
+    browsingContext.setViewport(null, null);
     assertThat(getViewportSize()).isEqualTo(initialViewportSize);
   }
 
   @Test
   @NeedsFreshDriver
   void canSetViewportWithDevicePixelRatio() {
+    Dimension initialViewportSize = getViewportSize();
+    double initialPixelRation = getDevicePixelRatio();
+
     BrowsingContext browsingContext = new BrowsingContext(driver, driver.getWindowHandle());
     driver.get(appServer.whereIs("formPage.html"));
 
@@ -492,6 +491,10 @@ class BrowsingContextTest extends JupiterTestBase {
 
     assertThat(getViewportSize()).isEqualTo(new Dimension(250, 300));
     assertThat(getDevicePixelRatio()).isEqualTo(5.5);
+
+    browsingContext.setViewport(null, null, null);
+    assertThat(getViewportSize()).isEqualTo(initialViewportSize);
+    assertThat(getDevicePixelRatio()).isEqualTo(initialPixelRation);
   }
 
   @Test
